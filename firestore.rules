@@ -1,0 +1,463 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Global Hardened Primitives
+    // -------------------------------------------------------------------------
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'adeemdm1702@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidOptionalEmail(val) {
+      return val is string && val.size() <= 120 && (
+        val.size() == 0 || val.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
+      );
+    }
+
+    function isValidBoundedStringList(arr, maxLen) {
+      return arr is list && arr.size() <= maxLen && (
+        arr.size() == 0 || (arr[0] is string && arr[0].size() <= 160)
+      );
+    }
+
+    function isValidDataMode(mode) {
+      return mode is string && (mode == 'demo' || mode == 'production');
+    }
+
+    function isValidLang(lang) {
+      return lang is string && (lang == 'en' || lang == 'fr' || lang == 'ar');
+    }
+
+    // -------------------------------------------------------------------------
+    // Validation Blueprints
+    // -------------------------------------------------------------------------
+    function isValidDestination(data) {
+      return data.slug is string && data.slug.size() >= 2 && data.slug.size() <= 80 && data.slug.matches('^[a-z0-9\\-]+$') &&
+        data.nameEn is string && data.nameEn.size() >= 2 && data.nameEn.size() <= 100 &&
+        data.nameFr is string && data.nameFr.size() >= 2 && data.nameFr.size() <= 100 &&
+        data.nameAr is string && data.nameAr.size() >= 2 && data.nameAr.size() <= 100 &&
+        data.countryEn is string && data.countryEn.size() >= 2 && data.countryEn.size() <= 80 &&
+        data.countryFr is string && data.countryFr.size() >= 2 && data.countryFr.size() <= 80 &&
+        data.countryAr is string && data.countryAr.size() >= 2 && data.countryAr.size() <= 80 &&
+        data.region is string && (data.region == 'domestic' || data.region == 'international') &&
+        data.summaryEn is string && data.summaryEn.size() >= 10 && data.summaryEn.size() <= 400 &&
+        data.summaryFr is string && data.summaryFr.size() >= 10 && data.summaryFr.size() <= 400 &&
+        data.summaryAr is string && data.summaryAr.size() >= 10 && data.summaryAr.size() <= 400 &&
+        data.durationEn is string && data.durationEn.size() >= 2 && data.durationEn.size() <= 60 &&
+        data.durationFr is string && data.durationFr.size() >= 2 && data.durationFr.size() <= 60 &&
+        data.durationAr is string && data.durationAr.size() >= 2 && data.durationAr.size() <= 60 &&
+        data.priceDzd is number && data.priceDzd >= 0 && data.priceDzd <= 100000000 &&
+        data.imageUrl is string && data.imageUrl.size() <= 300 &&
+        data.visualKey is string && data.visualKey.size() <= 60 &&
+        isValidBoundedStringList(data.highlightsEn, 6) &&
+        isValidBoundedStringList(data.highlightsFr, 6) &&
+        isValidBoundedStringList(data.highlightsAr, 6) &&
+        isValidDataMode(data.dataMode) &&
+        data.isFeatured is bool &&
+        data.isPublished is bool &&
+        data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPackage(data) {
+      return data.titleEn is string && data.titleEn.size() >= 2 && data.titleEn.size() <= 120 &&
+        data.titleFr is string && data.titleFr.size() >= 2 && data.titleFr.size() <= 120 &&
+        data.titleAr is string && data.titleAr.size() >= 2 && data.titleAr.size() <= 120 &&
+        data.category is string && (data.category == 'package' || data.category == 'special_offer' || data.category == 'domestic' || data.category == 'honeymoon' || data.category == 'family') &&
+        data.destinationName is string && data.destinationName.size() >= 2 && data.destinationName.size() <= 100 &&
+        data.durationLabel is string && data.durationLabel.size() >= 2 && data.durationLabel.size() <= 60 &&
+        data.summaryEn is string && data.summaryEn.size() >= 5 && data.summaryEn.size() <= 360 &&
+        data.summaryFr is string && data.summaryFr.size() >= 5 && data.summaryFr.size() <= 360 &&
+        data.summaryAr is string && data.summaryAr.size() >= 5 && data.summaryAr.size() <= 360 &&
+        isValidBoundedStringList(data.inclusionsEn, 6) &&
+        isValidBoundedStringList(data.inclusionsFr, 6) &&
+        isValidBoundedStringList(data.inclusionsAr, 6) &&
+        data.priceDzd is number && data.priceDzd >= 0 && data.priceDzd <= 100000000 &&
+        data.originalPriceDzd is number && data.originalPriceDzd >= 0 && data.originalPriceDzd <= 100000000 &&
+        data.isSpecialOffer is bool &&
+        isValidDataMode(data.dataMode) &&
+        data.isPublished is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidBooking(data) {
+      return data.referenceCode is string && data.referenceCode.size() >= 4 && data.referenceCode.size() <= 32 && data.referenceCode.matches('^[A-Z0-9\\-]+$') &&
+        data.destination is string && data.destination.size() >= 2 && data.destination.size() <= 120 &&
+        data.departureDate is string && data.departureDate.size() >= 8 && data.departureDate.size() <= 20 &&
+        data.returnDate is string && data.returnDate.size() <= 20 &&
+        data.travelers is number && data.travelers >= 1 && data.travelers <= 20 &&
+        data.travelType is string && (data.travelType == 'leisure' || data.travelType == 'family' || data.travelType == 'honeymoon' || data.travelType == 'business' || data.travelType == 'domestic' || data.travelType == 'umrah_inquiry') &&
+        data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 100 &&
+        data.phone is string && data.phone.size() >= 8 && data.phone.size() <= 30 &&
+        isValidOptionalEmail(data.email) &&
+        data.notes is string && data.notes.size() <= 800 &&
+        data.status is string && (data.status == 'pending' || data.status == 'contacted' || data.status == 'confirmed' || data.status == 'cancelled') &&
+        isValidDataMode(data.dataMode) &&
+        isValidLang(data.language) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidFlightRequest(data) {
+      return data.referenceCode is string && data.referenceCode.size() >= 4 && data.referenceCode.size() <= 32 && data.referenceCode.matches('^[A-Z0-9\\-]+$') &&
+        data.tripType is string && (data.tripType == 'round_trip' || data.tripType == 'one_way') &&
+        data.origin is string && data.origin.size() >= 2 && data.origin.size() <= 80 &&
+        data.destination is string && data.destination.size() >= 2 && data.destination.size() <= 80 &&
+        data.departureDate is string && data.departureDate.size() >= 8 && data.departureDate.size() <= 20 &&
+        data.returnDate is string && data.returnDate.size() <= 20 &&
+        data.passengers is number && data.passengers >= 1 && data.passengers <= 15 &&
+        data.cabinClass is string && (data.cabinClass == 'economy' || data.cabinClass == 'business' || data.cabinClass == 'first') &&
+        data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 100 &&
+        data.phone is string && data.phone.size() >= 8 && data.phone.size() <= 30 &&
+        isValidOptionalEmail(data.email) &&
+        data.status is string && (data.status == 'pending' || data.status == 'quoted' || data.status == 'confirmed' || data.status == 'cancelled') &&
+        isValidDataMode(data.dataMode) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidHotelRequest(data) {
+      return data.referenceCode is string && data.referenceCode.size() >= 4 && data.referenceCode.size() <= 32 && data.referenceCode.matches('^[A-Z0-9\\-]+$') &&
+        data.city is string && data.city.size() >= 2 && data.city.size() <= 100 &&
+        data.checkIn is string && data.checkIn.size() >= 8 && data.checkIn.size() <= 20 &&
+        data.checkOut is string && data.checkOut.size() >= 8 && data.checkOut.size() <= 20 &&
+        data.guests is number && data.guests >= 1 && data.guests <= 20 &&
+        data.rooms is number && data.rooms >= 1 && data.rooms <= 10 &&
+        data.starPreference is string && (data.starPreference == '3_star' || data.starPreference == '4_star' || data.starPreference == '5_star' || data.starPreference == 'luxury_resort') &&
+        data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 100 &&
+        data.phone is string && data.phone.size() >= 8 && data.phone.size() <= 30 &&
+        isValidOptionalEmail(data.email) &&
+        data.status is string && (data.status == 'pending' || data.status == 'quoted' || data.status == 'confirmed' || data.status == 'cancelled') &&
+        isValidDataMode(data.dataMode) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidMessage(data) {
+      return data.topic is string && (data.topic == 'general' || data.topic == 'visa' || data.topic == 'group' || data.topic == 'partnership') &&
+        data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 100 &&
+        data.phone is string && data.phone.size() >= 8 && data.phone.size() <= 30 &&
+        isValidOptionalEmail(data.email) &&
+        data.subject is string && data.subject.size() >= 2 && data.subject.size() <= 140 &&
+        data.message is string && data.message.size() >= 5 && data.message.size() <= 1200 &&
+        data.status is string && (data.status == 'new' || data.status == 'read' || data.status == 'replied') &&
+        isValidDataMode(data.dataMode) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSiteSettings(data) {
+      return data.heroHeadlineEn is string && data.heroHeadlineEn.size() >= 3 && data.heroHeadlineEn.size() <= 120 &&
+        data.heroHeadlineFr is string && data.heroHeadlineFr.size() >= 3 && data.heroHeadlineFr.size() <= 120 &&
+        data.heroHeadlineAr is string && data.heroHeadlineAr.size() >= 3 && data.heroHeadlineAr.size() <= 120 &&
+        data.heroSubtitleEn is string && data.heroSubtitleEn.size() >= 5 && data.heroSubtitleEn.size() <= 300 &&
+        data.heroSubtitleFr is string && data.heroSubtitleFr.size() >= 5 && data.heroSubtitleFr.size() <= 300 &&
+        data.heroSubtitleAr is string && data.heroSubtitleAr.size() >= 5 && data.heroSubtitleAr.size() <= 300 &&
+        data.announcementEn is string && data.announcementEn.size() <= 200 &&
+        data.announcementFr is string && data.announcementFr.size() <= 200 &&
+        data.announcementAr is string && data.announcementAr.size() <= 200 &&
+        data.primaryPhone is string && data.primaryPhone.size() >= 8 && data.primaryPhone.size() <= 30 &&
+        data.secondaryPhone is string && data.secondaryPhone.size() <= 30 &&
+        data.whatsappPrimary is string && data.whatsappPrimary.size() <= 20 &&
+        data.whatsappSecondary is string && data.whatsappSecondary.size() <= 20 &&
+        data.demoModeActive is bool &&
+        isValidDataMode(data.defaultInquiryMode) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAdminUser(data) {
+      return data.email is string && data.email.size() >= 5 && data.email.size() <= 120 && data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$') &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100 &&
+        data.role is string && (data.role == 'owner' || data.role == 'manager') &&
+        data.createdAt is timestamp;
+    }
+
+    // -------------------------------------------------------------------------
+    // Collections
+    // -------------------------------------------------------------------------
+    match /destinations/{destinationId} {
+      allow get: if isValidId(destinationId) && (existing().isPublished == true || isAdmin());
+      allow list: if existing().isPublished == true || isAdmin();
+      allow create: if isAdmin() &&
+        isValidId(destinationId) &&
+        isValidDestination(incoming()) &&
+        incoming().keys().hasAll([
+          'slug', 'nameEn', 'nameFr', 'nameAr',
+          'countryEn', 'countryFr', 'countryAr', 'region',
+          'summaryEn', 'summaryFr', 'summaryAr',
+          'durationEn', 'durationFr', 'durationAr',
+          'priceDzd', 'imageUrl', 'visualKey',
+          'highlightsEn', 'highlightsFr', 'highlightsAr',
+          'dataMode', 'isFeatured', 'isPublished', 'sortOrder',
+          'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'slug', 'nameEn', 'nameFr', 'nameAr',
+          'countryEn', 'countryFr', 'countryAr', 'region',
+          'summaryEn', 'summaryFr', 'summaryAr',
+          'durationEn', 'durationFr', 'durationAr',
+          'priceDzd', 'imageUrl', 'visualKey',
+          'highlightsEn', 'highlightsFr', 'highlightsAr',
+          'dataMode', 'isFeatured', 'isPublished', 'sortOrder',
+          'createdAt', 'updatedAt'
+        ]) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidDestination(incoming()) &&
+        isAdmin() &&
+        isValidId(destinationId) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'slug', 'nameEn', 'nameFr', 'nameAr',
+          'countryEn', 'countryFr', 'countryAr', 'region',
+          'summaryEn', 'summaryFr', 'summaryAr',
+          'durationEn', 'durationFr', 'durationAr',
+          'priceDzd', 'imageUrl', 'visualKey',
+          'highlightsEn', 'highlightsFr', 'highlightsAr',
+          'dataMode', 'isFeatured', 'isPublished', 'sortOrder',
+          'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(destinationId);
+    }
+
+    match /packages/{packageId} {
+      allow get: if isValidId(packageId) && (existing().isPublished == true || isAdmin());
+      allow list: if existing().isPublished == true || isAdmin();
+      allow create: if isAdmin() &&
+        isValidId(packageId) &&
+        isValidPackage(incoming()) &&
+        incoming().keys().hasAll([
+          'titleEn', 'titleFr', 'titleAr', 'category',
+          'destinationName', 'durationLabel',
+          'summaryEn', 'summaryFr', 'summaryAr',
+          'inclusionsEn', 'inclusionsFr', 'inclusionsAr',
+          'priceDzd', 'originalPriceDzd', 'isSpecialOffer',
+          'dataMode', 'isPublished', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'titleEn', 'titleFr', 'titleAr', 'category',
+          'destinationName', 'durationLabel',
+          'summaryEn', 'summaryFr', 'summaryAr',
+          'inclusionsEn', 'inclusionsFr', 'inclusionsAr',
+          'priceDzd', 'originalPriceDzd', 'isSpecialOffer',
+          'dataMode', 'isPublished', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidPackage(incoming()) &&
+        isAdmin() &&
+        isValidId(packageId) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'titleEn', 'titleFr', 'titleAr', 'category',
+          'destinationName', 'durationLabel',
+          'summaryEn', 'summaryFr', 'summaryAr',
+          'inclusionsEn', 'inclusionsFr', 'inclusionsAr',
+          'priceDzd', 'originalPriceDzd', 'isSpecialOffer',
+          'dataMode', 'isPublished', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(packageId);
+    }
+
+    // PII Collection: Bookings (Public create-only, strictly admin read/update/delete)
+    match /bookings/{bookingId} {
+      allow get: if isAdmin() && isValidId(bookingId);
+      allow list: if isAdmin();
+      allow create: if isValidId(bookingId) &&
+        isValidBooking(incoming()) &&
+        incoming().keys().hasAll([
+          'referenceCode', 'destination', 'departureDate', 'returnDate',
+          'travelers', 'travelType', 'fullName', 'phone', 'email',
+          'notes', 'status', 'dataMode', 'language', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'referenceCode', 'destination', 'departureDate', 'returnDate',
+          'travelers', 'travelType', 'fullName', 'phone', 'email',
+          'notes', 'status', 'dataMode', 'language', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().status == 'pending' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidBooking(incoming()) &&
+        isAdmin() &&
+        isValidId(bookingId) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'notes', 'dataMode', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(bookingId);
+    }
+
+    // PII Collection: Flight Requests
+    match /flightRequests/{requestId} {
+      allow get: if isAdmin() && isValidId(requestId);
+      allow list: if isAdmin();
+      allow create: if isValidId(requestId) &&
+        isValidFlightRequest(incoming()) &&
+        incoming().keys().hasAll([
+          'referenceCode', 'tripType', 'origin', 'destination',
+          'departureDate', 'returnDate', 'passengers', 'cabinClass',
+          'fullName', 'phone', 'email', 'status', 'dataMode',
+          'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'referenceCode', 'tripType', 'origin', 'destination',
+          'departureDate', 'returnDate', 'passengers', 'cabinClass',
+          'fullName', 'phone', 'email', 'status', 'dataMode',
+          'createdAt', 'updatedAt'
+        ]) &&
+        incoming().status == 'pending' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidFlightRequest(incoming()) &&
+        isAdmin() &&
+        isValidId(requestId) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'dataMode', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(requestId);
+    }
+
+    // PII Collection: Hotel Requests
+    match /hotelRequests/{requestId} {
+      allow get: if isAdmin() && isValidId(requestId);
+      allow list: if isAdmin();
+      allow create: if isValidId(requestId) &&
+        isValidHotelRequest(incoming()) &&
+        incoming().keys().hasAll([
+          'referenceCode', 'city', 'checkIn', 'checkOut',
+          'guests', 'rooms', 'starPreference',
+          'fullName', 'phone', 'email', 'status', 'dataMode',
+          'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'referenceCode', 'city', 'checkIn', 'checkOut',
+          'guests', 'rooms', 'starPreference',
+          'fullName', 'phone', 'email', 'status', 'dataMode',
+          'createdAt', 'updatedAt'
+        ]) &&
+        incoming().status == 'pending' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidHotelRequest(incoming()) &&
+        isAdmin() &&
+        isValidId(requestId) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'dataMode', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(requestId);
+    }
+
+    // PII Collection: Customer Messages
+    match /messages/{messageId} {
+      allow get: if isAdmin() && isValidId(messageId);
+      allow list: if isAdmin();
+      allow create: if isValidId(messageId) &&
+        isValidMessage(incoming()) &&
+        incoming().keys().hasAll([
+          'topic', 'fullName', 'phone', 'email', 'subject',
+          'message', 'status', 'dataMode', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'topic', 'fullName', 'phone', 'email', 'subject',
+          'message', 'status', 'dataMode', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().status == 'new' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidMessage(incoming()) &&
+        isAdmin() &&
+        isValidId(messageId) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'dataMode', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(messageId);
+    }
+
+    // Website content & settings
+    match /siteSettings/{settingId} {
+      allow get: if isValidId(settingId) && (settingId == 'public_config' || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isAdmin() &&
+        isValidId(settingId) &&
+        isValidSiteSettings(incoming()) &&
+        incoming().keys().hasAll([
+          'heroHeadlineEn', 'heroHeadlineFr', 'heroHeadlineAr',
+          'heroSubtitleEn', 'heroSubtitleFr', 'heroSubtitleAr',
+          'announcementEn', 'announcementFr', 'announcementAr',
+          'primaryPhone', 'secondaryPhone', 'whatsappPrimary', 'whatsappSecondary',
+          'demoModeActive', 'defaultInquiryMode', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'heroHeadlineEn', 'heroHeadlineFr', 'heroHeadlineAr',
+          'heroSubtitleEn', 'heroSubtitleFr', 'heroSubtitleAr',
+          'announcementEn', 'announcementFr', 'announcementAr',
+          'primaryPhone', 'secondaryPhone', 'whatsappPrimary', 'whatsappSecondary',
+          'demoModeActive', 'defaultInquiryMode', 'updatedAt'
+        ]) &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidSiteSettings(incoming()) &&
+        isAdmin() &&
+        isValidId(settingId) &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'heroHeadlineEn', 'heroHeadlineFr', 'heroHeadlineAr',
+          'heroSubtitleEn', 'heroSubtitleFr', 'heroSubtitleAr',
+          'announcementEn', 'announcementFr', 'announcementAr',
+          'primaryPhone', 'secondaryPhone', 'whatsappPrimary', 'whatsappSecondary',
+          'demoModeActive', 'defaultInquiryMode', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    // Admin registry
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && (isAdmin() || (isSignedIn() && request.auth.uid == userId));
+      allow list: if isAdmin();
+      allow create: if isAdmin() &&
+        isValidId(userId) &&
+        isValidAdminUser(incoming()) &&
+        incoming().keys().hasAll(['email', 'displayName', 'role', 'createdAt']) &&
+        incoming().keys().hasOnly(['email', 'displayName', 'role', 'createdAt']) &&
+        incoming().createdAt == request.time;
+      allow update: if isValidAdminUser(incoming()) &&
+        isAdmin() &&
+        isValidId(userId) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'role']);
+      allow delete: if isAdmin() && isValidId(userId) && userId != request.auth.uid;
+    }
+  }
+}

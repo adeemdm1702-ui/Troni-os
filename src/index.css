@@ -1,0 +1,84 @@
+@import "tailwindcss";
+
+@theme {
+  --color-troni-navy: #071B38;
+  --color-troni-obsidian: #051226;
+  --color-troni-royal: #123B70;
+  --color-troni-orange: #F58220;
+  --color-troni-gold: #D9AD70;
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-arabic: "Cairo", "Plus Jakarta Sans", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: #051226;
+    color: #071B38;
+  }
+
+  html[dir="rtl"] {
+    font-family: var(--font-arabic);
+  }
+
+  html[dir="rtl"] .font-display-auto {
+    font-family: var(--font-arabic);
+    letter-spacing: 0;
+  }
+
+  html[dir="ltr"] .font-display-auto {
+    font-family: var(--font-display);
+  }
+
+  h1, h2 {
+    text-wrap: balance;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.glass-dark {
+  background: rgba(7, 27, 56, 0.72);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(217, 173, 112, 0.2);
+}
+
+.glass-dark-subtle {
+  background: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.hairline-gold {
+  border-color: rgba(217, 173, 112, 0.28);
+}
+
+.luxe-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.luxe-scrollbar::-webkit-scrollbar-track {
+  background: rgba(7, 27, 56, 0.35);
+}
+
+.luxe-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(217, 173, 112, 0.35);
+}
+
+.luxe-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(245, 130, 32, 0.65);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

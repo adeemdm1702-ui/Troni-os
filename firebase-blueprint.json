@@ -1,0 +1,343 @@
+{
+  "entities": {
+    "Destination": {
+      "title": "Destination",
+      "description": "A curated travel destination displayed on the public TRONI website and managed in the admin dashboard.",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "minLength": 2, "maxLength": 80, "pattern": "^[a-z0-9\\-]+$" },
+        "nameEn": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "nameFr": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "nameAr": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "countryEn": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "countryFr": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "countryAr": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "region": { "type": "string", "enum": ["domestic", "international"] },
+        "summaryEn": { "type": "string", "minLength": 10, "maxLength": 400 },
+        "summaryFr": { "type": "string", "minLength": 10, "maxLength": 400 },
+        "summaryAr": { "type": "string", "minLength": 10, "maxLength": 400 },
+        "durationEn": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "durationFr": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "durationAr": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "priceDzd": { "type": "number", "description": "Indicative starting price in Algerian Dinars (DZD)." },
+        "imageUrl": { "type": "string", "maxLength": 300 },
+        "visualKey": { "type": "string", "maxLength": 60 },
+        "highlightsEn": { "type": "array", "description": "Up to 6 short highlights." },
+        "highlightsFr": { "type": "array", "description": "Up to 6 short highlights." },
+        "highlightsAr": { "type": "array", "description": "Up to 6 short highlights." },
+        "dataMode": { "type": "string", "enum": ["demo", "production"] },
+        "isFeatured": { "type": "boolean" },
+        "isPublished": { "type": "boolean" },
+        "sortOrder": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "slug",
+        "nameEn",
+        "nameFr",
+        "nameAr",
+        "countryEn",
+        "countryFr",
+        "countryAr",
+        "region",
+        "summaryEn",
+        "summaryFr",
+        "summaryAr",
+        "durationEn",
+        "durationFr",
+        "durationAr",
+        "priceDzd",
+        "imageUrl",
+        "visualKey",
+        "highlightsEn",
+        "highlightsFr",
+        "highlightsAr",
+        "dataMode",
+        "isFeatured",
+        "isPublished",
+        "sortOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TravelPackage": {
+      "title": "TravelPackage",
+      "description": "A tourism package or special seasonal offer managed in the admin dashboard.",
+      "type": "object",
+      "properties": {
+        "titleEn": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "titleFr": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "titleAr": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "category": { "type": "string", "enum": ["package", "special_offer", "domestic", "honeymoon", "family"] },
+        "destinationName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "durationLabel": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "summaryEn": { "type": "string", "minLength": 5, "maxLength": 360 },
+        "summaryFr": { "type": "string", "minLength": 5, "maxLength": 360 },
+        "summaryAr": { "type": "string", "minLength": 5, "maxLength": 360 },
+        "inclusionsEn": { "type": "array", "description": "Up to 6 included features." },
+        "inclusionsFr": { "type": "array", "description": "Up to 6 included features." },
+        "inclusionsAr": { "type": "array", "description": "Up to 6 included features." },
+        "priceDzd": { "type": "number" },
+        "originalPriceDzd": { "type": "number" },
+        "isSpecialOffer": { "type": "boolean" },
+        "dataMode": { "type": "string", "enum": ["demo", "production"] },
+        "isPublished": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "titleEn",
+        "titleFr",
+        "titleAr",
+        "category",
+        "destinationName",
+        "durationLabel",
+        "summaryEn",
+        "summaryFr",
+        "summaryAr",
+        "inclusionsEn",
+        "inclusionsFr",
+        "inclusionsAr",
+        "priceDzd",
+        "originalPriceDzd",
+        "isSpecialOffer",
+        "dataMode",
+        "isPublished",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BookingRequest": {
+      "title": "BookingRequest",
+      "description": "Customer travel booking request submitted from the website.",
+      "type": "object",
+      "properties": {
+        "referenceCode": { "type": "string", "minLength": 4, "maxLength": 32, "pattern": "^[A-Z0-9\\-]+$" },
+        "destination": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "departureDate": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "returnDate": { "type": "string", "maxLength": 20 },
+        "travelers": { "type": "number" },
+        "travelType": { "type": "string", "enum": ["leisure", "family", "honeymoon", "business", "domestic", "umrah_inquiry"] },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "phone": { "type": "string", "minLength": 8, "maxLength": 30 },
+        "email": { "type": "string", "maxLength": 120 },
+        "notes": { "type": "string", "maxLength": 800 },
+        "status": { "type": "string", "enum": ["pending", "contacted", "confirmed", "cancelled"] },
+        "dataMode": { "type": "string", "enum": ["demo", "production"] },
+        "language": { "type": "string", "enum": ["en", "fr", "ar"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "referenceCode",
+        "destination",
+        "departureDate",
+        "returnDate",
+        "travelers",
+        "travelType",
+        "fullName",
+        "phone",
+        "email",
+        "notes",
+        "status",
+        "dataMode",
+        "language",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "FlightRequest": {
+      "title": "FlightRequest",
+      "description": "Flight ticket inquiry submitted by a traveler.",
+      "type": "object",
+      "properties": {
+        "referenceCode": { "type": "string", "minLength": 4, "maxLength": 32, "pattern": "^[A-Z0-9\\-]+$" },
+        "tripType": { "type": "string", "enum": ["round_trip", "one_way"] },
+        "origin": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "destination": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "departureDate": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "returnDate": { "type": "string", "maxLength": 20 },
+        "passengers": { "type": "number" },
+        "cabinClass": { "type": "string", "enum": ["economy", "business", "first"] },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "phone": { "type": "string", "minLength": 8, "maxLength": 30 },
+        "email": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["pending", "quoted", "confirmed", "cancelled"] },
+        "dataMode": { "type": "string", "enum": ["demo", "production"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "referenceCode",
+        "tripType",
+        "origin",
+        "destination",
+        "departureDate",
+        "returnDate",
+        "passengers",
+        "cabinClass",
+        "fullName",
+        "phone",
+        "email",
+        "status",
+        "dataMode",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "HotelRequest": {
+      "title": "HotelRequest",
+      "description": "Hotel reservation inquiry submitted by a traveler.",
+      "type": "object",
+      "properties": {
+        "referenceCode": { "type": "string", "minLength": 4, "maxLength": 32, "pattern": "^[A-Z0-9\\-]+$" },
+        "city": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "checkIn": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "checkOut": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "guests": { "type": "number" },
+        "rooms": { "type": "number" },
+        "starPreference": { "type": "string", "enum": ["3_star", "4_star", "5_star", "luxury_resort"] },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "phone": { "type": "string", "minLength": 8, "maxLength": 30 },
+        "email": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["pending", "quoted", "confirmed", "cancelled"] },
+        "dataMode": { "type": "string", "enum": ["demo", "production"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "referenceCode",
+        "city",
+        "checkIn",
+        "checkOut",
+        "guests",
+        "rooms",
+        "starPreference",
+        "fullName",
+        "phone",
+        "email",
+        "status",
+        "dataMode",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CustomerMessage": {
+      "title": "CustomerMessage",
+      "description": "Contact or visa assistance message submitted by a visitor.",
+      "type": "object",
+      "properties": {
+        "topic": { "type": "string", "enum": ["general", "visa", "group", "partnership"] },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "phone": { "type": "string", "minLength": 8, "maxLength": 30 },
+        "email": { "type": "string", "maxLength": 120 },
+        "subject": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "message": { "type": "string", "minLength": 5, "maxLength": 1200 },
+        "status": { "type": "string", "enum": ["new", "read", "replied"] },
+        "dataMode": { "type": "string", "enum": ["demo", "production"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "topic",
+        "fullName",
+        "phone",
+        "email",
+        "subject",
+        "message",
+        "status",
+        "dataMode",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Publicly readable website content and agency settings managed by admin.",
+      "type": "object",
+      "properties": {
+        "heroHeadlineEn": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "heroHeadlineFr": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "heroHeadlineAr": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "heroSubtitleEn": { "type": "string", "minLength": 5, "maxLength": 300 },
+        "heroSubtitleFr": { "type": "string", "minLength": 5, "maxLength": 300 },
+        "heroSubtitleAr": { "type": "string", "minLength": 5, "maxLength": 300 },
+        "announcementEn": { "type": "string", "maxLength": 200 },
+        "announcementFr": { "type": "string", "maxLength": 200 },
+        "announcementAr": { "type": "string", "maxLength": 200 },
+        "primaryPhone": { "type": "string", "minLength": 8, "maxLength": 30 },
+        "secondaryPhone": { "type": "string", "maxLength": 30 },
+        "whatsappPrimary": { "type": "string", "maxLength": 20 },
+        "whatsappSecondary": { "type": "string", "maxLength": 20 },
+        "demoModeActive": { "type": "boolean" },
+        "defaultInquiryMode": { "type": "string", "enum": ["demo", "production"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "heroHeadlineEn",
+        "heroHeadlineFr",
+        "heroHeadlineAr",
+        "heroSubtitleEn",
+        "heroSubtitleFr",
+        "heroSubtitleAr",
+        "announcementEn",
+        "announcementFr",
+        "announcementAr",
+        "primaryPhone",
+        "secondaryPhone",
+        "whatsappPrimary",
+        "whatsappSecondary",
+        "demoModeActive",
+        "defaultInquiryMode",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized administrator registry document.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "minLength": 5, "maxLength": 120 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "role": { "type": "string", "enum": ["owner", "manager"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "displayName", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/destinations/{destinationId}": {
+      "schema": { "$ref": "#/entities/Destination" },
+      "description": "Travel destinations catalog separated by dataMode (demo vs production)."
+    },
+    "/packages/{packageId}": {
+      "schema": { "$ref": "#/entities/TravelPackage" },
+      "description": "Tourism packages and special offers separated by dataMode."
+    },
+    "/bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/BookingRequest" },
+      "description": "Customer booking requests containing PII (admin-only read/manage)."
+    },
+    "/flightRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/FlightRequest" },
+      "description": "Flight ticket inquiry requests containing PII (admin-only read/manage)."
+    },
+    "/hotelRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/HotelRequest" },
+      "description": "Hotel reservation inquiry requests containing PII (admin-only read/manage)."
+    },
+    "/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/CustomerMessage" },
+      "description": "Contact and visa assistance messages containing PII (admin-only read/manage)."
+    },
+    "/siteSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Website content and agency configuration (public_config readable by all, writable by admin)."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Private admin allowlist records."
+    }
+  }
+}
